@@ -18,3 +18,24 @@
 - Robot orientation.
 - Keyboard-controlled movement.
 - Time-based motion.
+
+
+## Session 2 — 17 December 2026
+
+### Completed
+- Improved simulation graphics.
+- Implemented robot orientation and heading.
+- Implemented manual translation and rotation.
+- Integrated time-based position updates.
+
+### Concepts learned
+- Robot pose.
+- Linear and angular velocity.
+- Trigonometric velocity decomposition.
+- Keyboard input.
+- Delta time and numerical simulation.
+
+### Next session
+- Environment boundaries.
+- Obstacles.
+- Collision detection.
