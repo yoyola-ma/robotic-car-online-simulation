@@ -1,5 +1,6 @@
 import pygame
 import math
+import random
 
 robot_x = 400
 robot_y = 300
@@ -7,6 +8,21 @@ robot_angle = 0
 robot_radius = 20
 linear_speed    = 100
 angular_speed = math.pi / 2
+
+
+obstacles = []
+
+for i in range(5):
+    width = random.randint(50,150)
+    height = random.randint(50,150)
+    x = random.randint(0,800-width)
+    y= random.randint(0,600-height)
+    obstacle = pygame.Rect(x,y,width,height)
+
+    obstacles.append(obstacle)
+
+
+
 
 
 #open the window
@@ -18,8 +34,15 @@ clock = pygame.time.Clock() #related to frame rate
 pygame.display.set_caption("Robot car Simulator")
 
 running = True
+
 while running:
-    dt = clock.tick(30)/1000
+    #preserve intial position
+    initial_x = robot_x
+    initial_y = robot_y
+
+    
+
+    dt = clock.tick(60)/1000
     # Amount of seconds between each loop    
     #check for events
     for event in pygame.event.get():
@@ -44,6 +67,37 @@ while running:
  # the speed is V= Vxsin(a)x + Vycos(a)y, so the new added distance is Vdt= Vxsin(a)dt and Vycos(a)dt
  # so xnew = x + Vxsinc(a)dt and Ynew= y +Vycos(a)dt
 
+    #check and limit the robot's space.
+    #correct order is, after movement, check if it's withing range, and draw.
+    #constraintsa are: robot radius < x < 800 - radius 
+    # and radius < y< 600 - radius
+
+    if robot_x < robot_radius:
+        robot_x = robot_radius 
+    if robot_x> 800 - robot_radius:
+       robot_x = 800 - robot_radius
+    if  robot_y < robot_radius:
+        robot_y = robot_radius
+    if robot_y > 600 - robot_radius:
+        robot_y = 600 - robot_radius
+
+    for obstacle in obstacles:
+        closest_x = max(obstacle.left, min(robot_x, obstacle.right))
+        closest_y = max(obstacle.top, min(robot_y, obstacle.bottom))
+        
+        dx = robot_x - closest_x
+        dy = robot_y - closest_y
+
+        distance = math.sqrt(dx**2 + dy**2)
+
+# check if the robot collides with obstacle
+#distance chould be  > or = radius to avoid collision
+        if distance < robot_radius:
+            print("Collision detected!")
+            robot_x = initial_x
+            robot_y = initial_y
+            break
+
     #background color and graphics
     screen.fill((16, 24, 32))
 
@@ -55,14 +109,16 @@ while running:
     for grid_y in range(0, 600, 40):
         pygame.draw.line(screen, (37, 54, 66),
                         (0, grid_y), (800, grid_y))
-        
-        
-        #draw the robot
-        pygame.draw.circle(screen, (32, 61, 70),
-                    (robot_x, robot_y), robot_radius)
 
-        pygame.draw.circle(screen, (101, 223, 194),
-                    (robot_x, robot_y), robot_radius, 2)
+    for obstacle in obstacles:
+        pygame.draw.rect(screen, (82, 103, 121), obstacle)
+        
+    #draw the robot
+    pygame.draw.circle(screen, (32, 61, 70),
+                (robot_x, robot_y), robot_radius)
+
+    pygame.draw.circle(screen, (101, 223, 194),
+                (robot_x, robot_y), robot_radius, 2)
 
     heading_x = robot_x +robot_radius * math.sin(robot_angle)
     heading_y = robot_y +robot_radius * math.cos(robot_angle)
