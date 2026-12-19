@@ -39,3 +39,24 @@
 - Environment boundaries.
 - Obstacles.
 - Collision detection.
+
+
+## Session 3 - Differential-drive kinematics
+
+### Completed
+- Independent wheel velocity control.
+- Calculation of chassis linear and angular velocities.
+- Position and orientation updates using numerical integration.
+- Wheel visualization relative to the robot's orientation.
+
+### Concepts learned
+- Rolling without slipping.
+- Transport of velocities.
+- Differential-drive kinematics.
+- Coordinate transformations.
+- Numerical integration.
+
+### Next session
+- Virtual distance sensors.
+- Ray casting.
+- Obstacle distance measurement.
