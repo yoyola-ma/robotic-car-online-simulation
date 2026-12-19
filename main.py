@@ -10,9 +10,11 @@ linear_speed    = 100
 angular_speed = math.pi / 2
 
 
+check_obstacle
+
 obstacles = []
 
-for i in range(5):
+for i in range(s):
     width = random.randint(50,150)
     height = random.randint(50,150)
     x = random.randint(0,800-width)
