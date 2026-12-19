@@ -2,12 +2,17 @@ import pygame
 import math
 import random
 
+
+#variables:
+wheel_radius = 5
+axle_width = 30
 robot_x = 400
 robot_y = 300
 robot_angle = 0
 robot_radius = 20
-linear_speed    = 100
-angular_speed = math.pi / 2
+
+drive_wheel_speed = 12.0
+turn_wheel_speed = 4.5
 
 
 obstacles = []
@@ -52,6 +57,8 @@ while running:
     #preserve intial position
     initial_x = robot_x
     initial_y = robot_y
+    omega_left = 0.0
+    omega_right = 0.0
 
     
 
@@ -67,18 +74,28 @@ while running:
     keys =pygame.key.get_pressed()
 
     if keys[pygame.K_LEFT]:
-        robot_angle -= angular_speed *dt
+            omega_left -= turn_wheel_speed
+            omega_right += turn_wheel_speed
 
     if keys[pygame.K_RIGHT]:
-        robot_angle += angular_speed *dt
+        omega_right -= turn_wheel_speed
+        omega_left += turn_wheel_speed
 
-    if keys[pygame.K_UP]:
-        robot_x += linear_speed * math.sin(robot_angle) * dt
-        robot_y += linear_speed * math.cos(robot_angle) * dt
+    if keys[pygame.K_UP]: 
+        omega_right += drive_wheel_speed
+        omega_left += drive_wheel_speed
 
-    
+    if keys[pygame.K_DOWN]: 
+        omega_right -= drive_wheel_speed
+        omega_left -= drive_wheel_speed    
+ 
+    robot_angle += (wheel_radius / axle_width) * (omega_right - omega_left) *dt
+
+    robot_x += (wheel_radius / 2) * (omega_right + omega_left) * math.sin(robot_angle) * dt
+    robot_y += (wheel_radius / 2) * (omega_right + omega_left) * math.cos(robot_angle) * dt
  # the speed is V= Vxsin(a)x + Vycos(a)y, so the new added distance is Vdt= Vxsin(a)dt and Vycos(a)dt
  # so xnew = x + Vxsinc(a)dt and Ynew= y +Vycos(a)dt
+
 
     #check and limit the robot's space.
     #correct order is, after movement, check if it's withing range, and draw.
@@ -135,6 +152,26 @@ while running:
 
     heading_x = robot_x +robot_radius * math.sin(robot_angle)
     heading_y = robot_y +robot_radius * math.cos(robot_angle)
+
+    #LETS DAW WHEELS
+    left_wheel_x = robot_x +axle_width / 2 * math.cos(robot_angle)
+    left_wheel_y = robot_y -axle_width / 2 * math.sin(robot_angle)
+    right_wheel_x = robot_x -axle_width / 2 * math.cos(robot_angle)
+    right_wheel_y = robot_y +axle_width / 2 * math.sin(robot_angle)
+
+    wheel_dx = wheel_radius * math.sin(robot_angle)
+    wheel_dy = wheel_radius * math.cos(robot_angle)
+
+    for wheel_x, wheel_y in [
+        (left_wheel_x, left_wheel_y),
+        (right_wheel_x, right_wheel_y)
+    ]:
+        pygame.draw.line(
+            screen, (150, 160, 170),
+            (wheel_x - wheel_dx, wheel_y - wheel_dy),
+            (wheel_x + wheel_dx, wheel_y + wheel_dy),
+            6
+        )
 
     #draw the heading line
     pygame.draw.line(screen,(255,255,255), 
