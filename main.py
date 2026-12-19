@@ -10,19 +10,30 @@ linear_speed    = 100
 angular_speed = math.pi / 2
 
 
-check_obstacle
-
 obstacles = []
+attempts = 0
 
-for i in range(s):
-    width = random.randint(50,150)
-    height = random.randint(50,150)
-    x = random.randint(0,800-width)
-    y= random.randint(0,600-height)
-    obstacle = pygame.Rect(x,y,width,height)
+while len(obstacles) < 5 and attempts < 100:
 
-    obstacles.append(obstacle)
+    attempts += 1
 
+    width = random.randint(50, 150)
+    height = random.randint(50, 150)
+
+    x = random.randint(0, 800 - width)
+    y = random.randint(0, 600 - height)
+
+    obstacle = pygame.Rect(x, y, width, height)
+    closest_x = max(obstacle.left, min(robot_x, obstacle.right))
+    closest_y = max(obstacle.top, min(robot_y, obstacle.bottom))
+    
+    dx = robot_x - closest_x
+    dy = robot_y - closest_y
+
+    distance = math.sqrt(dx**2 + dy**2)
+
+    if distance >= robot_radius:
+        obstacles.append(obstacle)
 
 
 
